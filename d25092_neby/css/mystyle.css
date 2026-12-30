@@ -1,0 +1,2403 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+
+  /* ===== カラー ===== */
+
+  --color-main: #adfff8;
+  --color-sub: #159AD6;
+  --color-light: #65D9FF;
+  --color-accent: #2368d7;
+  --color-touch: #FFE39A;
+  --color-white: #e7fdff;
+  --color-text: #71b7fd;
+  --color-bg: #04060d;
+
+  /* ===== フォント ===== */
+
+  --font-title: "Orbitron", sans-serif;
+  --font-data: "Space Mono", monospace;
+ --font-body: "DotGothic16", sans-serif;
+  
+
+  /* ===== 起動タイミング ===== */
+
+  --start-system: 0.3s;
+  --start-title: 0.5s;
+  --start-grid: 0.8s;
+  --start-neby: 1.1s;
+  --start-scan: 1.6s;
+  --start-hud: 2.4s;
+  --start-typing: 2.9s;
+  --start-controls: 3s;
+
+  /* ===== アニメーション速度 ===== */
+
+  --speed-fast: 0.4s;
+  --speed-normal: 0.6s;
+  --speed-slow: 0.8s;
+
+  /* ===== ネビィの動き ===== */
+
+  --motion-float: 4s;
+  --motion-tail: 3s;
+  --motion-arm: 3.2s;
+  --motion-leg: 4s;
+
+  /* ===== STAR BOOST ===== */
+
+  --motion-boost-arm: 0.9s;
+  --motion-boost-leg: 1.4s;
+
+  /* ===== UIの動き ===== */
+
+  --motion-pulse: 2s;
+
+}
+
+/* =========================
+   STAR BOOST カラー設定
+========================= */
+
+.first-view.boost-active {
+  --color-main: #FFE39A;
+  --color-light: #FFB638;
+  --color-sub: #FF9638;
+}
+
+/* =========================
+   KEYFRAMES
+========================= */
+
+/* ===== 共通演出 ===== */
+
+/* フェードイン */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 明滅 */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+
+/* ===== キャラクターの動き ===== */
+
+/* 全身の浮遊 */
+@keyframes neby-float {
+  0%, 100% {
+    transform: translate(-50%, -50%);
+  }
+  50% {
+    transform: translate(-50%, -53%);
+  }
+}
+
+/* 腕の揺れ */
+@keyframes arm-swing {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+/* しっぽ・足の揺れ */
+@keyframes small-swing {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+
+/* ===== 起動演出 ===== */
+
+/* タイトル・UIの登場 */
+@keyframes title-start {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* グリッドの展開 */
+@keyframes grid-start {
+  from {
+    opacity: 0;
+    clip-path: inset(50% 50% 50% 50%);
+  }
+  to {
+    opacity: 0.6;
+    clip-path: inset(0);
+  }
+}
+
+/* ネビィの登場 */
+@keyframes neby-start {
+  0% {
+    opacity: 0;
+    filter: brightness(3) blur(8px);
+    transform: scale(0.95);
+  }
+  40% {
+    opacity: 0.8;
+    filter: brightness(2) blur(2px);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+/* スキャンライン */
+@keyframes scan-start {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  10%, 90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+
+/* ===== HUD・操作誘導 ===== */
+
+/* 説明線 */
+@keyframes hud-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* タイプライター */
+@keyframes hud-typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* 波紋リング */
+@keyframes touch-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* レーダーの回転 */
+
+@keyframes radar-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 波形の描画 */
+
+@keyframes energy-wave {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+
+/* ===== ページ全体 ===== */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 60px;
+}
+
+body {
+  background-color: var(--color-bg);
+}
+
+/* ===== 中央のサイト ===== */
+
+.site-container {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  max-width: 600px;
+
+  margin: 0 auto;
+  background-color: var(--color-bg);
+
+  overflow-x: clip;
+
+  container-type: inline-size;
+}
+
+/* =========================
+   PC用背景・装飾
+========================= */
+
+/* スマホでは非表示 */
+
+.pc-background,
+.pc-decoration {
+  display: none;
+}
+
+/* ロゴ */
+
+.logo-svg {
+  display: block;
+  width: 18cqw;
+  height: auto;
+}
+.logo-svg .st0 {
+  fill: var(--color-white);
+}
+.logo-svg .st1 {
+  fill: var(--color-bg);
+}
+/* HEADER */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 2cqw 4cqw;
+  background-color: var(--color-accent);
+
+}
+
+/* ナビゲーション */
+.site-nav ul {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+
+.site-nav a {
+  font-family: var(--font-title);
+  font-size: 3cqw;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  color: var(--color-white);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--color-main);
+}
+
+/* ===== FIRST VIEW ===== */
+
+.first-view {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px 20px;
+  text-align: center;
+
+  background-color: var(--color-bg);
+  background-image: url("../img/space.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  animation: fade-in var(--speed-slow) ease-out both;
+}
+
+/* =========================
+   観測端末のシステム情報
+========================= */
+
+.fv-system-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  padding-bottom: 8px;
+
+  border-bottom: 1px solid var(--color-main);
+
+  font-family: var(--font-data);
+  color: var(--color-main);
+
+  animation: fade-in var(--speed-fast) ease-out var(--start-system) both;
+
+  transition:
+  color var(--speed-normal),
+  border-color var(--speed-normal);
+}
+
+/* 研究番号 */
+
+.fv-system-bar .fv-label {
+  font-size: 2cqw;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+/* 接続ステータス */
+
+.fv-online {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: 2cqw;
+  letter-spacing: 1px;
+}
+
+/* ONLINEの発光ランプ */
+
+.online-dot {
+  width: 1.3cqw;
+  height: 1.3cqw;
+
+  border-radius: 50%;
+  background-color: var(--color-main);
+
+  box-shadow: 0 0 8px var(--color-main);
+
+  animation: pulse var(--motion-pulse) ease-in-out infinite;
+}
+
+/* ===== タイトル共通設定 ===== */
+
+.fv-title,
+.fv-subtitle {
+  color: var(--color-main);
+  font-family: var(--font-title);
+  font-weight: bold;
+  font-size: 11cqw;
+}
+
+/* メインタイトル */
+
+.fv-title {
+  margin-top: 16px;
+  font-weight: 900;
+  animation: title-start var(--speed-normal) ease-out var(--start-title) both;
+}
+
+.fv-image {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+/* グリッド */
+
+.tail-button {
+  position: absolute;
+  top: 30%;
+  left: 78%;
+  width: 19%;
+  height: 30%;
+
+  z-index: 5;
+  overflow: visible;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.grid-background {
+  position: absolute;
+  inset: 0;
+
+  background-color: var(--color-light);
+
+  mask: url("../img/grid.svg") center / contain no-repeat;
+  -webkit-mask: url("../img/grid.svg") center / contain no-repeat;
+
+  opacity: 0.6;
+
+  animation: grid-start var(--speed-slow) ease-out var(--start-grid) both;
+  transition: background-color var(--speed-normal) ease;
+}
+
+/* ===== ネビィ本体 ===== */
+
+.neby-character {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 85%;
+  aspect-ratio: 1 / 1;
+
+  z-index: 1;
+
+  animation: neby-float var(--motion-float) ease-in-out infinite;
+}
+
+/* 全パーツの位置を統一 */
+
+.neby-character img {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+
+  pointer-events: none;
+}
+
+/* ===== 身体・表情 ===== */
+
+.neby-body {
+  z-index: 2;
+}
+
+/* 通常時は表情差分を非表示 */
+
+.neby-half,
+.neby-blink,
+.neby-happy {
+  z-index: 3;
+  opacity: 0;
+}
+
+/* まばたき中は通常の身体を非表示 */
+
+.is-half .neby-body,
+.is-blink .neby-body {
+  opacity: 0;
+}
+
+/* 表情差分を表示 */
+
+.is-half .neby-half,
+.is-blink .neby-blink {
+  opacity: 1;
+}
+
+/* STAR BOOST中の表情 */
+
+.is-boost .neby-body,
+.is-boost .neby-half,
+.is-boost .neby-blink {
+  opacity: 0;
+}
+
+.is-boost .neby-happy {
+  opacity: 1;
+}
+/* 発光 */
+
+.neby-glow {
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  transition: opacity var(--speed-slow) ease;
+}
+
+.is-boost .neby-glow {
+  opacity: 1;
+}
+/* しっぽ */
+
+.neby-tail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  transform-origin: 47% 71%;
+  animation: small-swing var(--motion-tail) ease-in-out infinite;
+}
+
+/* ===== 手足のアニメーション ===== */
+
+/* 腕の共通設定 */
+
+.neby-arm-r,
+.neby-arm-l {
+  z-index: 1;
+  animation: arm-swing var(--motion-arm) ease-in-out infinite;
+}
+
+/* 足の共通設定 */
+
+.neby-leg-r,
+.neby-leg-l {
+  z-index: 1;
+  animation: small-swing var(--motion-leg) ease-in-out infinite;
+}
+
+/* 右腕 */
+
+.neby-arm-r {
+  transform-origin: 38% 61%;
+}
+
+/* 左腕 */
+
+.neby-arm-l {
+  transform-origin: 40% 61%;
+  animation-delay: calc(var(--motion-arm) / -2);
+}
+
+/* 右足 */
+
+.neby-leg-r {
+  transform-origin: 36% 73%;
+}
+
+/* 左足 */
+
+.neby-leg-l {
+  transform-origin: 43% 73%;
+  animation-delay: calc(var(--motion-leg) / -2);
+}
+
+
+/* スクロール案内 */
+.scroll-guide {
+  display: inline-block;
+  margin-top: 30px;
+
+  color: var(--color-main);
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* =========================
+   FIRST VIEW 起動演出
+========================= */
+
+/* メインタイトル */
+
+.fv-subtitle,
+.scroll-guide,
+.boost-monitor {
+  animation: title-start var(--speed-normal) ease-out var(--start-controls) both;
+}
+
+/* ネビィの登場 */
+
+.neby-entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  animation: neby-start var(--speed-slow) ease-out var(--start-neby) both;
+}
+
+
+/* スキャンライン */
+
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  z-index: 5;
+  pointer-events: none;
+
+  background-color: var(--color-main);
+
+  box-shadow:
+    0 0 8px var(--color-light),
+    0 0 20px var(--color-light),
+    0 0 40px var(--color-light);
+
+  opacity: 0;
+
+  animation: scan-start 1s linear var(--start-scan) both;
+}
+
+/* =========================
+   生体情報 HUD
+========================= */
+
+/* 生体情報 HUD */
+
+.neby-hud {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 6;
+  pointer-events: none;
+
+  fill: none;
+  stroke: var(--color-main);
+  stroke-width: 0.25;
+
+  transition: stroke var(--speed-normal) ease;
+}
+
+.neby-hud circle {
+  animation: fade-in var(--speed-fast) ease var(--start-hud) both;
+}
+
+/* 線が伸びるアニメーション */
+
+.hud-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+
+  animation: hud-draw var(--speed-fast) ease-out var(--start-hud) forwards;
+}
+
+/* 説明テキスト */
+
+.hud-label {
+  position: absolute;
+  z-index: 7;
+
+  color: var(--color-main);
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+
+  pointer-events: none;
+}
+
+
+/* CURSOR の位置 */
+
+.hud-cursor {
+  top: 18%;
+  right: 2%;
+}
+
+
+/* BODY の位置 */
+
+.hud-body {
+  top: 76%;
+  left: 2%;
+}
+
+
+/* タイプライター */
+
+.typing {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+
+  animation: hud-typing var(--speed-fast) steps(6, end) var(--start-typing) forwards;
+}
+
+.hud-body .typing {
+  animation-timing-function: steps(4, end);
+}
+
+/* 色を滑らかに切り替える */
+
+.fv-title,
+.fv-label,
+.fv-subtitle,
+.scroll-guide,
+.hud-label {
+  transition: color var(--speed-normal) ease;
+}
+
+/* タイトルの発光 */
+
+.boost-active .fv-title {
+  text-shadow:
+    0 0 10px var(--color-light),
+    0 0 25px var(--color-sub);
+}
+/* =========================
+   観測ステータス
+========================= */
+
+.boost-monitor {
+  position: relative;
+
+  width: 90%;
+  margin-top: 20px;
+  padding: 16px;
+
+  color: var(--color-main);
+  border: 1px solid var(--color-main);
+  background-color: rgba(4, 6, 13, 0.7);
+
+  font-family: var(--font-data);
+
+  transition:
+    color var(--speed-normal) ease,
+    border-color var(--speed-normal) ease,
+    box-shadow var(--speed-normal) ease;
+}
+
+/* モニター上部のラベル */
+
+.monitor-label {
+  font-size: 2cqw;
+  letter-spacing: 2px;
+}
+
+/* メインステータス */
+
+.boost-status {
+  margin-top: 10px;
+
+  font-family: var(--font-title);
+  font-size: 4cqw;
+  font-weight: 700;
+}
+
+/* エネルギーゲージ */
+
+.energy-meter {
+  display: flex;
+  gap: 4px;
+
+  margin-top: 16px;
+  margin-bottom: 10px;
+}
+
+.energy-meter span {
+  flex: 1;
+  height: 8px;
+
+  background-color: var(--color-main);
+  opacity: 0.15;
+
+  transition:
+  opacity var(--speed-fast) ease,
+  background-color var(--speed-normal) ease,
+  box-shadow var(--speed-normal) ease;
+}
+
+/* 通常時は3つだけ点灯 */
+
+.energy-meter span:nth-child(-n+3) {
+  opacity: 1;
+}
+
+/* エネルギー情報 */
+
+.energy-text {
+  font-size: 2.2cqw;
+  letter-spacing: 1px;
+}
+
+/* =========================
+   STAR BOOST 発動状態
+========================= */
+
+/* モニターを発光させる */
+
+.boost-active .boost-monitor {
+  box-shadow:
+    0 0 15px rgba(255, 182, 56, 0.3),
+    inset 0 0 15px rgba(255, 182, 56, 0.15);
+}
+
+/* エネルギーゲージを全点灯 */
+
+.boost-active .energy-meter span {
+  opacity: 1;
+
+  box-shadow:
+    0 0 8px var(--color-light);
+}
+
+/* ステータスの発光 */
+
+.boost-active .boost-status {
+  text-shadow: 0 0 10px var(--color-light);
+}
+/* =========================
+   背景への発光演出
+========================= */
+
+.first-view::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background: radial-gradient(
+    ellipse at 75% 45%,
+    rgba(255, 182, 56, 0.3),
+    rgba(255, 150, 56, 0.08) 45%,
+    transparent 75%
+  );
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity var(--speed-slow) ease;
+}
+
+.first-view.boost-active::before {
+  opacity: 1;
+}
+
+/* STAR BOOST中の動き */
+
+.neby-character.is-boost {
+  --motion-arm: var(--motion-boost-arm);
+  --motion-leg: var(--motion-boost-leg);
+}
+
+/* 波紋リング */
+
+.touch-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 85%;
+  aspect-ratio: 1 / 1;
+
+  border: 1px solid var(--color-touch);
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  opacity: 0;
+
+  animation: touch-ripple
+    var(--motion-pulse)
+    ease-out
+    var(--start-controls)
+    infinite;
+}
+
+/* 2つ目のリング */
+
+.touch-ring:nth-child(2) {
+  animation-delay: calc(
+    var(--start-controls) + var(--motion-pulse) / 2
+  );
+}
+
+
+/* TOUCH */
+
+.touch-label {
+  position: absolute;
+
+  top: 23%;
+  left: 79%;
+
+  transform: translateX(-50%);
+
+  z-index: 8;
+
+  color: var(--color-touch);
+  font-family: var(--font-data);
+  font-size: 3cqw;
+  font-weight: bold;
+  letter-spacing: 2px;
+
+  white-space: nowrap;
+  pointer-events: none;
+
+  text-shadow: 0 0 8px var(--color-touch);
+
+  opacity: 0;
+
+  animation: pulse
+    var(--motion-pulse)
+    ease-in-out
+    var(--start-controls)
+    infinite;
+}
+
+.touch-label::after {
+  content: "";
+
+  position: absolute;
+  top: 120%;
+  left: 50%;
+
+  width: 6px;
+  height: 6px;
+
+  border-right: 1px solid var(--color-touch);
+  border-bottom: 1px solid var(--color-touch);
+
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.is-boost .touch-ring,
+.boost-active .touch-label {
+  visibility: hidden;
+}
+
+
+
+/* =========================
+   ABOUT
+========================= */
+
+.about {
+  position: relative;
+  padding: 60px 20px;
+  color: var(--color-main);
+  text-align: center;
+
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(
+      rgba(101, 217, 255, 0.06) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(101, 217, 255, 0.06) 1px,
+      transparent 1px
+    );
+
+  background-size: 24px 24px;
+}
+
+/* システム情報 */
+
+.about-system-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-main);
+
+  font-family: var(--font-data);
+  font-size: 2cqw;
+  letter-spacing: 1px;
+}
+
+/* セクションタイトル */
+
+.about-title {
+  margin-top: 30px;
+
+  font-family: var(--font-title);
+  font-size: 12cqw;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 1px;
+}
+
+/* 日本語タイトル */
+
+.about-label {
+  margin-top: 16px;
+
+  font-family: var(--font-body);
+  font-size: 3cqw;
+  letter-spacing: 3px;
+  color: var(--color-text);
+}
+
+/* 自己紹介 */
+
+.about-intro {
+  margin-top: 30px;
+
+  font-family: var(--font-body);
+  font-size: 4cqw;
+  font-weight: bold;
+  line-height: 2;
+  color: var(--color-white);
+}
+
+/* ===== ABOUT イラスト ===== */
+
+.about-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  margin-top: 30px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  overflow: hidden;
+
+  background: radial-gradient(
+    circle,
+    rgba(21, 154, 214, 0.2),
+    transparent 70%
+  );
+}
+
+/* 円形UIの共通設定 */
+
+.about-ring {
+  position: absolute;
+  aspect-ratio: 1 / 1;
+
+  border: 1px solid var(--color-light);
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+/* 外側の円 */
+
+.ring-outer {
+  width: 90%;
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+/* 内側の円 */
+
+.ring-inner {
+  width: 78%;
+  opacity: 0.3;
+}
+/* 紹介イラスト */
+
+.about-neby {
+  position: relative;
+  z-index: 2;
+
+  display: block;
+  width: 85%;
+  height: auto;
+
+  object-fit: contain;
+}
+/* イラスト周辺の情報 */
+
+.about-figure,
+.about-subject {
+  position: absolute;
+  z-index: 3;
+
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+  color: var(--color-text);
+}
+
+.about-figure {
+  top: 10%;
+  left: 10%;
+}
+
+.about-subject {
+  bottom: 10%;
+  right: 10%;
+}
+
+/* ===== ABOUT 観測用HUD ===== */
+
+.about-hud {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+
+  fill: none;
+  stroke: var(--color-light);
+  pointer-events: none;
+}
+
+/* 中心の十字線 */
+
+.about-crosshair {
+  stroke-width: 0.2;
+  opacity: 0.3;
+}
+
+/* 四隅のブラケット */
+
+.about-brackets {
+  stroke: var(--color-main);
+  stroke-width: 0.5;
+  opacity: 0.8;
+}
+
+/* 小さな十字マーク */
+
+.about-markers {
+  stroke-width: 0.3;
+  opacity: 0.8;
+}
+
+/* ===== ネビィからのメッセージ ===== */
+
+.about-message {
+  position: relative;
+  margin-top: 20px;
+  padding: 25px 15px 30px;
+
+  border: 1px solid var(--color-main);
+  background-color: rgba(21, 154, 214, 0.08);
+}
+
+/* 吹き出しの三角形 */
+
+.about-message::before {
+  content: "";
+
+  position: absolute;
+  top: -8px;
+  left: 50%;
+
+  width: 14px;
+  height: 14px;
+
+  background-color: #07121d;
+
+  border-top: 1px solid var(--color-main);
+  border-left: 1px solid var(--color-main);
+
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* メッセージの見出し */
+
+.message-title {
+  margin-top: 10px;
+  font-family: var(--font-body);
+  font-size: 8cqw;
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+/* 自己紹介文 */
+
+.about-intro {
+  margin-top: 10px;
+  font-family: var(--font-body);
+  font-size: 4cqw;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--color-white);
+}
+
+/* ===== セクション見出し共通設定 ===== */
+
+.section-number {
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+  letter-spacing: 1px;
+  color: var(--color-text);
+}
+
+.section-heading {
+  margin-top: 8px;
+  padding-bottom: 12px;
+
+  font-family: var(--font-title);
+  font-size: 6cqw;
+  font-weight: 800;
+
+  border-bottom: 1px solid var(--color-main);
+}
+
+/* ===== 基本プロフィール ===== */
+
+.about-profile {
+  margin-top: 40px;
+  text-align: left;
+}
+
+/* プロフィールの各項目 */
+
+.profile-row {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  align-items: center;
+
+  padding: 16px 5px;
+
+  border-bottom: 1px solid
+    rgba(101, 217, 255, 0.25);
+}
+
+/* 項目名 */
+.profile-row dt {
+  font-family: var(--font-data);
+  font-size: 2.8cqw;
+  color: var(--color-text);
+}
+
+/* 項目の内容 */
+.profile-row dd {
+  font-family: var(--font-body);
+  font-size: 3.5cqw;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--color-white);
+}
+
+/* 研究記録番号 */
+.profile-id {
+  margin-top: 12px;
+  font-family: var(--font-data);
+  font-size: 2cqw;
+  text-align: right;
+  color: var(--color-text);
+}
+
+/* ===== BODY ANALYSIS ===== */
+
+.body-analysis {
+  margin-top: 60px;
+  text-align: left;
+
+  transition: color var(--speed-normal);
+}
+
+/* 観測画面 */
+
+.analysis-visual {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-top: 20px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--color-main);
+
+  background-color: var(--color-bg);
+  background-image: radial-gradient(
+    circle,
+    rgba(21, 154, 214, 0.2),
+    transparent 70%
+  );
+}
+
+/* 観測対象のイラスト */
+
+.analysis-neby {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  transition:
+    transform var(--speed-slow) ease,
+    filter var(--speed-slow) ease;
+}
+/* ===== 観測対象ごとのズーム ===== */
+
+/* しっぽ */
+
+.body-analysis[data-target="tail"] .analysis-neby {
+  transform-origin: 86% 44%;
+  transform: scale(1.8) translate(-20%, 3%);
+}
+
+/* あし */
+
+.body-analysis[data-target="feet"] .analysis-neby {
+  transform-origin: 36% 85%;
+  transform: scale(2) translate(7%, -17.5%);
+}
+
+/* スターブースト */
+
+.body-analysis[data-target="boost"] .analysis-neby {
+  transform-origin: center;
+  transform: scale(0.9);
+}
+
+/* ===== 観測用HUD ===== */
+
+.analysis-hud {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+
+  fill: none;
+  stroke: var(--color-main);
+  stroke-width: 0.3;
+
+  pointer-events: none;
+}
+
+.analysis-circle {
+  stroke-dasharray: 1 1.5;
+  opacity: 0.7;
+}
+
+.analysis-crosshair {
+  stroke-width: 0.15;
+  opacity: 0.4;
+}
+
+/* 観測情報 */
+
+.analysis-target,
+.analysis-zoom {
+  position: absolute;
+  z-index: 3;
+
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+  color: var(--color-main);
+}
+
+.analysis-target {
+  top: 8%;
+  left: 8%;
+}
+
+.analysis-zoom {
+  bottom: 8%;
+  right: 8%;
+}
+/* ===== 観測対象の選択 ===== */
+
+.analysis-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+
+  margin-top: 12px;
+}
+
+.analysis-button {
+  padding: 12px 4px;
+
+  border: 1px solid var(--color-main);
+  background-color: transparent;
+
+  font-family: var(--font-title);
+  font-size: 2.8cqw;
+  font-weight: 700;
+
+  color: var(--color-main);
+  cursor: pointer;
+
+  transition:
+    background-color var(--speed-fast),
+    color var(--speed-fast);
+}
+
+.analysis-button span {
+  display: block;
+  margin-top: 6px;
+
+  font-family: var(--font-body);
+  font-size: 2.5cqw;
+  font-weight: 400;
+}
+
+/* 選択中のボタン */
+
+.analysis-button.is-active,
+.analysis-button:hover {
+  background-color: var(--color-main);
+  color: var(--color-bg);
+}
+/* ===== 観測結果 ===== */
+
+.analysis-data {
+  margin-top: 16px;
+  padding: 20px 16px;
+
+  border: 1px solid var(--color-main);
+  background-color: rgba(21, 154, 214, 0.08);
+}
+
+.analysis-number {
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+  color: var(--color-text);
+}
+
+.analysis-title {
+  margin-top: 12px;
+
+  font-family: var(--font-body);
+  font-size: 5cqw;
+  font-weight: 400;
+
+  color: var(--color-main);
+}
+
+.analysis-description {
+  margin-top: 12px;
+
+  font-family: var(--font-body);
+  font-size: 3.8cqw;
+  line-height: 1.8;
+
+  color: var(--color-white);
+}
+/* ===== STAR BOOST ===== */
+
+.body-analysis[data-target="boost"] {
+  --color-main: #FFE39A;
+  --color-light: #FFB638;
+  --color-text: #FFCF78;
+}
+
+.body-analysis[data-target="boost"] .analysis-neby {
+  filter: drop-shadow(0 0 15px #FFB638);
+}
+
+/* ========================================
+   GOODS
+======================================== */
+
+.goods {
+  position: relative;
+  padding: 60px 20px;
+
+  color: var(--color-main);
+  background-color: var(--color-bg);
+
+  text-align: center;
+}
+
+.goods-system-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-main);
+
+  font-family: var(--font-data);
+  font-size: 2cqw;
+  letter-spacing: 1px;
+}
+
+.goods-title {
+  margin-top: 30px;
+
+  font-family: var(--font-title);
+  font-size: 15cqw;
+  font-weight: 900;
+}
+
+.goods-label {
+  margin-top: 12px;
+
+  font-family: var(--font-body);
+  font-size: 3cqw;
+  letter-spacing: 3px;
+
+  color: var(--color-text);
+}
+/* ===== 商品展示 ===== */
+
+.goods-item {
+  margin-top: 40px;
+
+  border: 1px solid var(--color-main);
+  text-align: left;
+}
+
+.goods-item-header {
+  display: flex;
+  justify-content: space-between;
+
+  padding: 12px;
+
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+
+  border-bottom: 1px solid var(--color-main);
+}
+
+.goods-visual {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  overflow: hidden;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(21, 154, 214, 0.3),
+      transparent 70%
+    ),
+    linear-gradient(
+      rgba(101, 217, 255, 0.08) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(101, 217, 255, 0.08) 1px,
+      transparent 1px
+    );
+
+  background-size:
+    100% 100%,
+    24px 24px,
+    24px 24px;
+}
+
+/* 商品写真 */
+
+.goods-product {
+  position: relative;
+  z-index: 2;
+
+  width: 90%;
+  height: 90%;
+
+  object-fit: contain;
+
+  filter: drop-shadow(
+    0 0 12px rgba(101, 217, 255, 0.3)
+  );
+}
+
+/* 背景の円 */
+
+.goods-ring,
+.goods-ring-inner {
+  position: absolute;
+
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+
+  border: 1px solid var(--color-light);
+
+  pointer-events: none;
+}
+
+.goods-ring {
+  width: 85%;
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+.goods-ring-inner {
+  width: 65%;
+  opacity: 0.25;
+}
+
+/* HUD */
+
+.goods-hud {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 3;
+
+  fill: none;
+  stroke: var(--color-main);
+  stroke-width: 0.3;
+
+  pointer-events: none;
+}
+
+.goods-figure,
+.goods-size {
+  position: absolute;
+  z-index: 3;
+
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+
+  color: var(--color-text);
+}
+
+.goods-figure {
+  top: 8%;
+  left: 8%;
+}
+
+.goods-size {
+  bottom: 8%;
+  right: 8%;
+}
+/* ===== 商品情報 ===== */
+
+.goods-info {
+  padding: 24px 16px;
+
+  border-top: 1px solid var(--color-main);
+
+  background-color: rgba(21, 154, 214, 0.08);
+}
+
+.goods-name-en {
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+
+  color: var(--color-text);
+}
+
+.goods-name {
+  margin-top: 8px;
+
+  font-family: var(--font-body);
+  font-size: 5cqw;
+  font-weight: 400;
+
+  color: var(--color-white);
+}
+
+.goods-price {
+  margin-top: 16px;
+
+  font-family: var(--font-title);
+  font-size: 9cqw;
+  font-weight: 800;
+
+  color: var(--color-touch);
+}
+
+.goods-description {
+  margin-top: 20px;
+
+  font-family: var(--font-body);
+  font-size: 3.8cqw;
+  line-height: 1.8;
+
+  color: var(--color-white);
+}
+
+/* 商品スペック */
+
+.goods-spec {
+  margin-top: 24px;
+}
+
+.goods-spec-row {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+
+  align-items: center;
+
+  padding: 12px 0;
+
+  border-bottom: 1px solid
+    rgba(101, 217, 255, 0.25);
+}
+
+.goods-spec-row dt {
+  font-family: var(--font-data);
+  font-size: 2.8cqw;
+
+  color: var(--color-text);
+}
+
+.goods-spec-row dd {
+  font-family: var(--font-body);
+  font-size: 3.5cqw;
+
+  color: var(--color-white);
+}
+
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.site-footer {
+  position: relative;
+
+  padding: 30px 20px 24px;
+
+  text-align: center;
+
+  color: var(--color-main);
+  background-color: var(--color-bg);
+
+  background-image: radial-gradient(
+    ellipse at 50% 30%,
+    rgba(21, 154, 214, 0.12),
+    transparent 70%
+  );
+
+  border-top: 1px solid var(--color-main);
+}
+
+
+/* ===== システム情報 ===== */
+
+.footer-system-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid var(--color-main);
+
+  font-family: var(--font-data);
+  font-size: 2cqw;
+  letter-spacing: 1px;
+}
+
+.footer-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-status span {
+  width: 1.3cqw;
+  height: 1.3cqw;
+
+  border-radius: 50%;
+
+  background-color: var(--color-main);
+  box-shadow: 0 0 8px var(--color-main);
+}
+/* ===== ロゴ・メッセージ ===== */
+
+.footer-brand {
+  margin-top: 50px;
+}
+
+.footer-logo {
+  font-family: var(--font-title);
+  font-size: 18cqw;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.footer-message {
+  margin-top: 35px;
+
+  font-family: var(--font-body);
+  font-size: 4cqw;
+  letter-spacing: 1px;
+
+  color: var(--color-white);
+}
+
+.footer-message-en {
+  margin-top: 10px;
+
+  font-family: var(--font-data);
+  font-size: 2.2cqw;
+  letter-spacing: 1px;
+
+  color: var(--color-text);
+}
+/* ===== ナビゲーション ===== */
+
+.footer-nav {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+
+  margin-top: 40px;
+}
+
+.footer-nav a {
+  font-family: var(--font-title);
+  font-size: 3cqw;
+  font-weight: 700;
+
+  color: var(--color-main);
+  text-decoration: none;
+
+  transition: color var(--speed-fast);
+}
+
+.footer-nav a:hover {
+  color: var(--color-touch);
+}
+
+/* ===== コピーライト ===== */
+
+.copyright {
+  margin-top: 40px;
+  padding-top: 20px;
+
+  border-top: 1px solid
+    rgba(101, 217, 255, 0.25);
+
+  font-family: var(--font-data);
+  font-size: 2.5cqw;
+  letter-spacing: 1px;
+
+  color: var(--color-text);
+}
+
+/* ===== PC版 ===== */
+
+/* ========================================
+   PC RESEARCH TERMINAL
+======================================== */
+
+@media (min-width: 1100px) {
+
+  html {
+    scroll-padding-top: 0;
+  }
+
+  /* PC版の背景 */
+
+  .pc-background {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      600px
+      minmax(0, 1fr);
+
+    position: fixed;
+    inset: 0;
+
+    background-color: var(--color-bg);
+
+    background-image:
+      linear-gradient(
+        rgba(101, 217, 255, 0.06) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(101, 217, 255, 0.06) 1px,
+        transparent 1px
+      ),
+      radial-gradient(
+        ellipse,
+        #102e43,
+        var(--color-bg) 80%
+      );
+
+    background-size:
+      32px 32px,
+      32px 32px,
+      100% 100%;
+  }
+
+
+  /* 左右の共通設定 */
+
+  .pc-left,
+  .pc-right {
+    align-self: center;
+
+    width: 100%;
+    max-width: 320px;
+
+    padding: 30px;
+
+    color: var(--color-main);
+  }
+
+  .pc-left {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .pc-right {
+    grid-column: 3;
+    justify-self: center;
+  }
+
+
+  /* 中央コンテンツ */
+
+  .site-container {
+    box-shadow:
+      0 0 40px rgba(101, 217, 255, 0.15);
+
+    border-left: 1px solid var(--color-light);
+    border-right: 1px solid var(--color-light);
+  }
+
+  /* スマホ用ヘッダーを非表示 */
+
+  .site-header {
+    display: none;
+  }
+
+  /* ===== 左側：観測システム ===== */
+
+.pc-system-label {
+  font-family: var(--font-data);
+  font-size: 10px;
+  letter-spacing: 1px;
+
+  color: var(--color-text);
+}
+
+.pc-brand {
+  margin-top: 24px;
+  padding-bottom: 24px;
+
+  border-bottom: 1px solid var(--color-main);
+}
+
+.pc-logo {
+  font-family: var(--font-title);
+  font-size: clamp(40px, 4.5vw, 80px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pc-subtitle {
+  margin-top: 12px;
+
+  font-family: var(--font-data);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.pc-subject {
+  margin-top: 24px;
+
+  font-family: var(--font-data);
+  font-size: 11px;
+  line-height: 2.2;
+
+  color: var(--color-text);
+}
+/* ===== 右側：操作システム ===== */
+
+.pc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  margin-top: 20px;
+}
+
+.pc-nav a {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 18px 14px;
+
+  border: 1px solid var(--color-main);
+  background-color: rgba(4, 6, 13, 0.6);
+
+  font-family: var(--font-title);
+  font-size: 16px;
+  font-weight: 700;
+
+  color: var(--color-main);
+  text-decoration: none;
+
+  transition:
+    background-color var(--speed-fast),
+    color var(--speed-fast);
+}
+
+.pc-nav a span {
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.pc-nav a::after {
+  content: "▶";
+
+  margin-left: auto;
+
+  font-size: 10px;
+}
+
+.pc-nav a.is-active,
+.pc-nav a:hover {
+  background-color: var(--color-main);
+  color: var(--color-bg);
+}
+
+.pc-online {
+  margin-top: 40px;
+
+  font-family: var(--font-data);
+  font-size: 10px;
+  letter-spacing: 1px;
+
+  color: var(--color-main);
+}
+
+
+.pc-radar {
+  position: relative;
+
+  width: 90%;
+  max-width: 220px;
+  aspect-ratio: 1 / 1;
+
+  margin: 20px auto 12px;
+
+  border: 1px solid var(--color-light);
+  border-radius: 50%;
+
+  overflow: hidden;
+
+  background: radial-gradient(
+    circle,
+    rgba(21, 154, 214, 0.15),
+    transparent 70%
+  );
+}
+
+
+/* 円形の目盛り */
+
+.radar-ring {
+  position: absolute;
+
+  border: 1px solid var(--color-light);
+  border-radius: 50%;
+
+  opacity: 0.3;
+}
+
+.radar-outer {
+  inset: 12%;
+  border-style: dashed;
+}
+
+.radar-middle {
+  inset: 25%;
+}
+
+.radar-inner {
+  inset: 38%;
+}
+
+
+/* 十字線 */
+
+.radar-cross {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      transparent 49.8%,
+      var(--color-light) 50%,
+      transparent 50.2%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 49.8%,
+      var(--color-light) 50%,
+      transparent 50.2%
+    );
+
+  opacity: 0.3;
+}
+
+
+/* 回転するレーダー */
+
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+
+  border-radius: 50%;
+
+  background: conic-gradient(
+    transparent 0deg 290deg,
+    rgba(101, 217, 255, 0.3) 359deg,
+    var(--color-main) 360deg
+  );
+
+  animation: radar-rotate 5s linear infinite;
+}
+
+
+/* 観測信号 */
+
+.radar-point {
+  position: absolute;
+
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+
+  background-color: var(--color-main);
+
+  box-shadow:
+    0 0 6px var(--color-light),
+    0 0 12px var(--color-light);
+
+  animation: pulse var(--motion-pulse)
+    ease-in-out infinite;
+}
+
+.point-1 {
+  top: 27%;
+  left: 65%;
+}
+
+.point-2 {
+  top: 62%;
+  left: 27%;
+
+  animation-delay: 0.7s;
+}
+
+.point-3 {
+  top: 68%;
+  left: 72%;
+
+  animation-delay: 1.4s;
+}
+/* ===== レーダーの文字情報 ===== */
+
+.radar-degree {
+  position: absolute;
+
+  font-family: var(--font-data);
+  font-size: 8px;
+
+  color: var(--color-text);
+}
+
+.degree-n {
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.degree-s {
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.degree-e {
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.degree-w {
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.radar-status {
+  font-family: var(--font-data);
+  font-size: 10px;
+  letter-spacing: 2px;
+
+  text-align: center;
+}
+
+.radar-coordinates {
+  display: flex;
+  justify-content: space-between;
+
+  margin-top: 12px;
+
+  font-family: var(--font-data);
+  font-size: 9px;
+
+  color: var(--color-text);
+}
+
+/* ===== 創造力の観測波形 ===== */
+
+.pc-energy {
+  margin-top: 25px;
+}
+
+.pc-wave {
+  padding: 5px 0;
+
+  border-top: 1px solid
+    rgba(101, 217, 255, 0.3);
+
+  border-bottom: 1px solid
+    rgba(101, 217, 255, 0.3);
+
+  background-image:
+    linear-gradient(
+      rgba(101, 217, 255, 0.08) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(101, 217, 255, 0.08) 1px,
+      transparent 1px
+    );
+
+  background-size: 12px 12px;
+}
+
+.pc-wave svg {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  fill: none;
+  stroke: var(--color-main);
+  stroke-width: 1.5;
+}
+
+.pc-wave path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+
+  animation: energy-wave 3s linear infinite;
+}
+
+.pc-energy-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-top: 8px;
+
+  font-family: var(--font-data);
+  font-size: 9px;
+
+  color: var(--color-text);
+}
+
+}
+
+/* =========================
+   アクセシビリティ
+   動きを減らす設定
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  /* アニメーションを停止 */
+
+  .first-view,
+  .fv-system-bar,
+  .online-dot,
+  .fv-title,
+  .fv-subtitle,
+  .grid-background,
+  .neby-entrance,
+  .neby-character,
+  .neby-tail,
+  .neby-arm-r,
+  .neby-arm-l,
+  .neby-leg-r,
+  .neby-leg-l,
+  .scan-line,
+  .scroll-guide,
+  .neby-hud circle,
+  .hud-line,
+  .typing,
+  .boost-monitor,
+  .touch-ring,
+  .touch-label {
+    animation: none;
+  }
+
+  /* ネビィの位置を維持 */
+
+  .neby-character {
+    transform: translate(-50%, -50%);
+  }
+
+  /* HUDを表示 */
+
+  .hud-line {
+    stroke-dashoffset: 0;
+  }
+
+  .typing {
+    width: 100%;
+  }
+
+  /* 操作誘導を表示 */
+
+  .touch-ring,
+  .touch-label {
+    opacity: 1;
+  }
+
+  .touch-ring {
+    transform: translate(-50%, -50%);
+  }
+
+  html {
+  scroll-behavior: auto;
+}
+.radar-sweep,
+.radar-point,
+.pc-wave path {
+  animation: none;
+}
+
+.pc-wave path {
+  stroke-dashoffset: 0;
+}
+
+}
